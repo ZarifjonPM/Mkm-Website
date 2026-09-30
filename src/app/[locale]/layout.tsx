@@ -81,11 +81,20 @@ export async function generateMetadata({
       siteName: "MKM Metal",
       title,
       description,
+      images: [
+        {
+          url: `${BASE_URL}/images/hero/slide-0.png`,
+          width: 1200,
+          height: 630,
+          alt: "MKM Metal",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [`${BASE_URL}/images/hero/slide-0.png`],
     },
     alternates: {
       canonical: `${BASE_URL}/${locale}`,

@@ -4,6 +4,8 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ContactForm } from "@/components/contacts/ContactForm";
 import { getSiteSettings, getPhonesArray } from "@/lib/settings";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { pageNode } from "@/lib/schema";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mkm-metal.uz";
 
@@ -59,14 +61,23 @@ export default async function ContactsPage({
   const address = locale === "uz" ? settings.addressUz : settings.addressRu;
   const workingHours = locale === "uz" ? settings.workingHoursUz : settings.workingHoursRu;
 
+  const contactsJsonLd = pageNode("ContactPage", {
+    locale,
+    path: "/contacts",
+    name: `${dict.contacts.title} MKM Metal`,
+    description: dict.contacts.subtitle,
+  });
+
   return (
     <>
+      <JsonLd data={contactsJsonLd} />
       <section className="bg-brand py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             title={dict.contacts.title}
             subtitle={dict.contacts.subtitle}
             light
+            as="h1"
           />
         </div>
       </section>

@@ -4,6 +4,8 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { getAllProducts } from "@/lib/catalog";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { CatalogClient } from "@/components/catalog/CatalogClient";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { pageNode } from "@/lib/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -58,10 +60,17 @@ export default async function CatalogPage({
   const dict = await getDictionary(locale);
   const products = await getAllProducts();
 
+  const catalogJsonLd = pageNode("CollectionPage", {
+    locale,
+    path: "/catalog",
+    name: dict.catalog.title,
+  });
+
   return (
     <section className="bg-surface py-12 lg:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionHeading title={dict.catalog.title} />
+        <JsonLd data={catalogJsonLd} />
+        <SectionHeading title={dict.catalog.title} as="h1" />
         <CatalogClient products={products} locale={locale} dict={dict} />
       </div>
     </section>

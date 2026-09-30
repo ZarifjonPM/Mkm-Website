@@ -6,6 +6,8 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { getActiveServices } from "@/lib/services";
 import { hasServiceContent } from "@/data/services-content";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { pageNode } from "@/lib/schema";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mkm-metal.uz";
 
@@ -67,14 +69,23 @@ export default async function ServicesPage({
   const dict = await getDictionary(locale);
   const services = await getActiveServices();
 
+  const servicesJsonLd = pageNode("CollectionPage", {
+    locale,
+    path: "/services",
+    name: dict.services.title,
+    description: dict.services.subtitle,
+  });
+
   return (
     <>
+      <JsonLd data={servicesJsonLd} />
       <section className="bg-brand py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             title={dict.services.title}
             subtitle={dict.services.subtitle}
             light
+            as="h1"
           />
         </div>
       </section>

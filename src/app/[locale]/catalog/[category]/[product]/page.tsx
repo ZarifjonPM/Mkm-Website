@@ -11,6 +11,8 @@ import {
   getProductsByCategory,
 } from "@/lib/catalog";
 import { getProductImage } from "@/lib/category-images";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { breadcrumbList } from "@/lib/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -191,6 +193,14 @@ export default async function ProductDetailPage({
       seller: { "@id": `${BASE_URL}/#organization` },
     },
   };
+  const productBreadcrumbJsonLd = breadcrumbList(locale, [
+    { name: dict.catalog.title, path: "/catalog" },
+    { name: category.name[locale], path: `/catalog/${category.slug}` },
+    {
+      name: product.name[locale],
+      path: `/catalog/${product.categoryId}/${product.id}`,
+    },
+  ]);
 
   const arrow = (
     <svg
@@ -210,10 +220,7 @@ export default async function ProductDetailPage({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
-      />
+      <JsonLd data={[productJsonLd, productBreadcrumbJsonLd]} />
       {/* Hero */}
       <section className="bg-brand py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

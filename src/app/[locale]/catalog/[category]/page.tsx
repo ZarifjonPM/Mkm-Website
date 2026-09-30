@@ -8,6 +8,8 @@ import { getCategoryBySlug, getProductsByCategory } from "@/lib/catalog";
 import { getCategorySeo } from "@/data/category-seo";
 import { getCategoryMeta } from "@/data/category-meta";
 import { CatalogClient } from "@/components/catalog/CatalogClient";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { pageNode, breadcrumbList } from "@/lib/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -87,9 +89,21 @@ export default async function CatalogCategoryPage({
   const products = await getProductsByCategory(category.slug);
   const seoHtml = getCategorySeo(category.slug, locale);
 
+  const collectionJsonLd = pageNode("CollectionPage", {
+    locale,
+    path: `/catalog/${category.slug}`,
+    name: category.name[locale],
+    description: category.description[locale] || undefined,
+  });
+  const breadcrumbJsonLd = breadcrumbList(locale, [
+    { name: dict.catalog.title, path: "/catalog" },
+    { name: category.name[locale], path: `/catalog/${category.slug}` },
+  ]);
+
   return (
     <section className="bg-surface py-12 lg:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <JsonLd data={[collectionJsonLd, breadcrumbJsonLd]} />
         {/* Breadcrumb */}
         <nav className="mb-4 text-sm text-gray-500">
           <Link href={`/${locale}/catalog`} className="hover:text-accent">

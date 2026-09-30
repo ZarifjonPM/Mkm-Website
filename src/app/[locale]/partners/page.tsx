@@ -64,6 +64,7 @@ export default async function PartnersPage({
             title={dict.partners.title}
             subtitle={dict.partners.subtitle}
             light
+            as="h1"
           />
         </div>
       </section>

@@ -7,6 +7,8 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { getProductsByPurpose } from "@/lib/catalog";
 import { getSector, sectors } from "@/data/sectors";
 import { CatalogClient } from "@/components/catalog/CatalogClient";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { pageNode, breadcrumbList } from "@/lib/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -66,9 +68,21 @@ export default async function SectorPage({
   const seoHtml = sector.seo[locale];
   const name = sector.name[locale];
 
+  const collectionJsonLd = pageNode("CollectionPage", {
+    locale,
+    path: `/otrasli/${sector.slug}`,
+    name: sector.meta[locale].title,
+    description: sector.meta[locale].description,
+  });
+  const breadcrumbJsonLd = breadcrumbList(locale, [
+    { name: dict.catalog.title, path: "/catalog" },
+    { name, path: `/otrasli/${sector.slug}` },
+  ]);
+
   return (
     <section className="bg-surface py-12 lg:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <JsonLd data={[collectionJsonLd, breadcrumbJsonLd]} />
         {/* Breadcrumb */}
         <nav className="mb-4 text-sm text-gray-500">
           <Link href={`/${locale}/catalog`} className="hover:text-accent">

@@ -10,6 +10,8 @@ import {
   serviceContentSlugs,
   serviceGallery,
 } from "@/data/services-content";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { serviceNode, breadcrumbList } from "@/lib/schema";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mkm-metal.uz";
 
@@ -125,8 +127,20 @@ export default function ServiceDetailPage({
     </svg>
   );
 
+  const serviceJsonLd = serviceNode({
+    locale,
+    path: `/services/${params.slug}`,
+    name: content.title,
+    description: content.subtitle,
+  });
+  const serviceBreadcrumbJsonLd = breadcrumbList(locale, [
+    { name: t.services, path: "/services" },
+    { name: content.title, path: `/services/${params.slug}` },
+  ]);
+
   return (
     <>
+      <JsonLd data={[serviceJsonLd, serviceBreadcrumbJsonLd]} />
       {/* Hero */}
       <section className="bg-brand py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

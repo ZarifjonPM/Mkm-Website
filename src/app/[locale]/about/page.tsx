@@ -3,6 +3,8 @@ import Image from "next/image";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { SectionHeading } from "@/components/shared/SectionHeading";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { pageNode } from "@/lib/schema";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mkm-metal.uz";
 
@@ -69,12 +71,20 @@ export default async function AboutPage({
   const locale = params.locale as Locale;
   const dict = await getDictionary(locale);
 
+  const aboutJsonLd = pageNode("AboutPage", {
+    locale,
+    path: "/about",
+    name: `${dict.about.title} MKM Metal`,
+    description: dict.about.description,
+  });
+
   return (
     <>
+      <JsonLd data={aboutJsonLd} />
       {/* Hero */}
       <section className="bg-brand py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading title={dict.about.title} light />
+          <SectionHeading title={dict.about.title} light as="h1" />
           <p className="mx-auto max-w-3xl text-center text-base text-white/70 lg:text-lg">
             {dict.about.description}
           </p>
