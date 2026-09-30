@@ -4,6 +4,8 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { getActivePartners } from "@/lib/partners";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { pageNode } from "@/lib/schema";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mkm-metal.uz";
 
@@ -57,8 +59,16 @@ export default async function PartnersPage({
   const dict = await getDictionary(locale);
   const partners = await getActivePartners();
 
+  const partnersJsonLd = pageNode("CollectionPage", {
+    locale,
+    path: "/partners",
+    name: dict.partners.title,
+    description: dict.partners.subtitle,
+  });
+
   return (
     <>
+      <JsonLd data={partnersJsonLd} />
       <section className="bg-brand py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
