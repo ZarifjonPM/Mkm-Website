@@ -48,6 +48,7 @@ export async function generateMetadata({
       url: `${BASE_URL}/${locale}`,
       title,
       description,
+      images: [`${BASE_URL}/images/hero/slide-0.png`],
     },
   };
 }
