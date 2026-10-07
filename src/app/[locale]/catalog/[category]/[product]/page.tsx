@@ -14,6 +14,7 @@ import { getProductImage } from "@/lib/category-images";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { breadcrumbList } from "@/lib/schema";
 import { getProductMeta } from "@/data/product-meta";
+import { getProductSeo } from "@/data/product-seo";
 
 export const dynamic = "force-dynamic";
 
@@ -114,6 +115,7 @@ export default async function ProductDetailPage({
   const dict = await getDictionary(locale);
 
   const heroImage = product.image || getProductImage(product.categoryId, 0);
+  const productSeoHtml = getProductSeo(product.id, locale);
 
   // Rich descriptions may contain several paragraphs separated by blank lines,
   // optionally ending with a "Характеристики:"/"Xususiyatlari:" specs paragraph.
@@ -383,6 +385,18 @@ export default async function ProductDetailPage({
           </div>
         </div>
       </section>
+
+      {/* SEO text */}
+      {productSeoHtml && (
+        <section className="bg-white py-12 lg:py-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div
+              className="max-w-none text-base leading-relaxed text-gray-600 [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-brand [&_h2]:sm:text-3xl [&_h2:first-child]:mt-0 [&_h3]:mt-6 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-brand [&_p]:mt-4 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6 [&_strong]:font-semibold [&_strong]:text-brand"
+              dangerouslySetInnerHTML={{ __html: productSeoHtml }}
+            />
+          </div>
+        </section>
+      )}
 
       {/* CTA */}
       <section className="bg-surface py-16 lg:py-24">
