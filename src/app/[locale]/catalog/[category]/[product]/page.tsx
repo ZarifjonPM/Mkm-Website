@@ -13,6 +13,7 @@ import {
 import { getProductImage } from "@/lib/category-images";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { breadcrumbList } from "@/lib/schema";
+import { getProductMeta } from "@/data/product-meta";
 
 export const dynamic = "force-dynamic";
 
@@ -69,10 +70,16 @@ export async function generateMetadata({
   const url = `${BASE_URL}/${locale}/catalog/${product.categoryId}/${product.id}`;
   const image = product.image || `${BASE_URL}${getProductImage(product.categoryId, 0)}`;
 
+  // Unique per-product meta overrides the template above when available.
+  const pm = getProductMeta(product.id, locale);
+  const finalTitle = pm?.title ?? title;
+  const finalDescription = pm?.description ?? description;
+  const finalKeywords = pm?.keywords ?? keywords;
+
   return {
-    title: { absolute: title },
-    description,
-    keywords,
+    title: { absolute: finalTitle },
+    description: finalDescription,
+    keywords: finalKeywords,
     alternates: {
       canonical: url,
       languages: {
@@ -83,8 +90,8 @@ export async function generateMetadata({
     },
     openGraph: {
       url,
-      title,
-      description,
+      title: finalTitle,
+      description: finalDescription,
       images: [image],
     },
   };
