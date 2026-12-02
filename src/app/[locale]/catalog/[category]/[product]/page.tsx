@@ -15,6 +15,7 @@ import { JsonLd } from "@/components/shared/JsonLd";
 import { breadcrumbList } from "@/lib/schema";
 import { getProductMeta } from "@/data/product-meta";
 import { getProductSeo } from "@/data/product-seo";
+import { productNameAccRu } from "@/data/product-names-acc";
 
 export const dynamic = "force-dynamic";
 
@@ -38,33 +39,41 @@ export async function generateMetadata({
   const category = await getCategoryBySlug(product.categoryId);
   const categoryName = category?.name[locale] ?? "";
   const name = product.name[locale];
-  // Единый шаблон мета-тегов для всех товаров (в стиле MKM Metal).
+  // Шаблон мета-тегов: {ключ} в Ташкенте — Купить {ключ в вин. падеже} | MKM Metal
+  const dict = await getDictionary(locale);
+  const acc = productNameAccRu[product.id] ?? name.charAt(0).toLowerCase() + name.slice(1);
+  const typeText = product.productType[locale];
+  const stds = product.standards.map((s) => s.replace(/[.\s]+$/, "")).filter(Boolean);
+  const purposeWords = product.purposes
+    .map((pu) => dict.purposes[pu as keyof typeof dict.purposes])
+    .filter(Boolean)
+    .map((w) => w.toLowerCase());
   const title =
     locale === "uz"
-      ? `${name} Toshkentda sotib olish — narx, O'zbekiston bo'ylab yetkazib berish | MKM Metal`
-      : `Купить ${name} в Ташкенте — цена, доставка по Узбекистану | MKM Metal`;
-
-  const typeText = product.productType[locale];
-  const stdText = product.standards.length
-    ? (locale === "uz" ? ` Standartlar: ${product.standards.join(", ")}.` : ` Стандарты: ${product.standards.join(", ")}.`)
+      ? `${name} Toshkentda — Ulgurji va chakana sotib olish | MKM Metal`
+      : `${name} в Ташкенте — Купить ${acc} оптом и в розницу | MKM Metal`;
+  const stdPart = stds.length ? (locale === "uz" ? ` ${stds.join(", ")} bo'yicha` : ` по ${stds.join(", ")}`) : "";
+  const usePart = purposeWords.length
+    ? locale === "uz"
+      ? ` Qo'llanilishi: ${purposeWords.join(", ")}.`
+      : ` Применение: ${purposeWords.join(", ")}.`
     : "";
   const description =
     locale === "uz"
-      ? `${name}ni Toshkentda sotib oling — MKM Metal kompaniyasidan O'zbekiston bo'ylab yetkazib berish bilan. ${typeText}.${stdText} Ulgurji va chakana narxlar, maslahat va tez yetkazib berish.`
-      : `Купить ${name} в Ташкенте с доставкой по Узбекистану от компании MKM Metal. ${typeText}.${stdText} Оптовые и розничные цены, консультация и быстрая доставка.`;
+      ? `${name}ni Toshkentda MKM Metal kompaniyasidan yetkazib berish bilan sotib oling. ${typeText}${stdPart} — mavjud va buyurtma asosida.${usePart} Yuqori sifat, qulay narxlar va O'zbekiston bo'ylab tez yetkazib berish`
+      : `Купить ${acc} в Ташкенте с доставкой от компании MKM Metal. ${typeText}${stdPart} в наличии и под заказ.${usePart} Высокое качество, доступные цены и быстрая доставка по Узбекистану`;
 
-  const dict = await getDictionary(locale);
   const materialWords = product.materials.map(
     (m) => dict.materials[m as keyof typeof dict.materials]
   );
   const keywords = [
     name,
-    locale === "uz" ? `${name} Toshkent` : `купить ${name} Ташкент`,
+    locale === "uz" ? `${name} Toshkent` : `купить ${acc} в Ташкенте`,
     locale === "uz" ? `${name} narxi` : `${name} цена`,
     product.productType[locale],
     categoryName,
     ...materialWords,
-    ...product.standards,
+    ...stds,
     locale === "uz" ? "MKM Metal Toshkent" : "MKM Metal Ташкент",
   ].filter(Boolean);
 
@@ -194,13 +203,6 @@ export default async function ProductDetailPage({
       name: s.label,
       value: s.value,
     })),
-    offers: {
-      "@type": "Offer",
-      url: productUrl,
-      availability: "https://schema.org/InStock",
-      priceCurrency: "UZS",
-      seller: { "@id": `${BASE_URL}/#organization` },
-    },
   };
   const productBreadcrumbJsonLd = breadcrumbList(locale, [
     { name: dict.catalog.title, path: "/catalog" },
