@@ -17,8 +17,8 @@ export interface SiteSettingsRecord {
 
 const DEFAULT_SETTINGS: SiteSettingsRecord = {
   id: "singleton",
-  phone1: "+998 88 999 38 38",
-  phone2: "+998 88 979 79 97",
+  phone1: "+998 78 333 33 78",
+  phone2: "+998 88 999 38 38",
   email: "mkm_metal@mail.ru",
   addressRu: "г. Ташкент, ул. Темирчи, 19",
   addressUz: "Toshkent sh., Temirchi ko'ch., 19",

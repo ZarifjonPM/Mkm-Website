@@ -94,7 +94,7 @@ export function SiteSettingsForm({ initialData }: { initialData: SettingsData })
               value={form.phone1}
               onChange={(e) => set("phone1", e.target.value)}
               error={!!errors.phone1}
-              placeholder="+998 88 999 38 38"
+              placeholder="+998 78 333 33 78"
             />
           </FormField>
           <FormField label="Телефон 2" error={errors.phone2} hint="необязательно">
@@ -102,7 +102,7 @@ export function SiteSettingsForm({ initialData }: { initialData: SettingsData })
               value={form.phone2}
               onChange={(e) => set("phone2", e.target.value)}
               error={!!errors.phone2}
-              placeholder="+998 88 979 79 97"
+              placeholder="+998 88 999 38 38"
             />
           </FormField>
         </div>

@@ -22,8 +22,8 @@ export async function generateMetadata({
       : "Контакты MKM Metal — металлопрокат в Ташкенте: телефоны и адрес";
   const description =
     locale === "uz"
-      ? "MKM Metal kompaniyasi kontaktlari: Toshkent shahri, Temirchi ko'chasi, 19. Telefonlar: +998 88 999 38 38, +998 88 979 79 97. Metall prokat va metallga ishlov berishga buyurtma bering, O'zbekiston bo'ylab yetkazib berish."
-      : "Контакты компании MKM Metal: город Ташкент, улица Темирчи, 19. Телефоны: +998 88 999 38 38, +998 88 979 79 97. Заказать металлопрокат и металлообработку с доставкой по Узбекистану.";
+      ? "MKM Metal kompaniyasi kontaktlari: Toshkent shahri, Temirchi ko'chasi, 19. Telefonlar: +998 78 333 33 78, +998 88 999 38 38. Metall prokat va metallga ishlov berishga buyurtma bering, O'zbekiston bo'ylab yetkazib berish."
+      : "Контакты компании MKM Metal: город Ташкент, улица Темирчи, 19. Телефоны: +998 78 333 33 78, +998 88 999 38 38. Заказать металлопрокат и металлообработку с доставкой по Узбекистану.";
   const keywords =
     locale === "uz"
       ? ["MKM Metal kontaktlar", "metall prokat Toshkent telefon", "MKM Metal manzil", "metall sotib olish Toshkent", "metall prokat buyurtma O'zbekiston", "metall bazasi Toshkent"]
