@@ -3,6 +3,7 @@ import { locales } from "@/i18n/config";
 import { getAllCategories, getAllProducts } from "@/lib/catalog";
 import { serviceContentSlugs } from "@/data/services-content";
 import { sectors } from "@/data/sectors";
+import { prisma } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -32,13 +33,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pushForAllLocales = (
     path: string,
     changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"],
-    priority: number
+    priority: number,
+    lastModified: Date = now
   ) => {
     const languages = languagesFor(path);
     for (const locale of locales) {
       entries.push({
         url: `${BASE_URL}/${locale}${path}`,
-        lastModified: now,
+        lastModified,
         changeFrequency,
         priority,
         alternates: { languages },
@@ -63,10 +65,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Catalog: categories + products (from DB)
   try {
-    const [categories, products] = await Promise.all([
+    const [categories, products, stamps] = await Promise.all([
       getAllCategories(),
       getAllProducts(),
+      prisma.product.findMany({ select: { id: true, updatedAt: true } }),
     ]);
+    // Real last-modified date per product (not "now"), so crawlers can trust lastmod.
+    const updated = new Map(stamps.map((s) => [s.id, s.updatedAt]));
 
     for (const category of categories) {
       pushForAllLocales(`/catalog/${category.slug}`, "weekly", 0.8);
@@ -76,7 +81,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       pushForAllLocales(
         `/catalog/${product.categoryId}/${product.id}`,
         "weekly",
-        0.7
+        0.7,
+        updated.get(product.id) ?? now
       );
     }
   } catch {
