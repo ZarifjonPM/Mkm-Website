@@ -348,8 +348,8 @@ export function CatalogContent({
                       className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                     {/* Category badge */}
-                    <div className="absolute left-3 top-3">
-                      <span className="rounded-md bg-brand/80 px-2 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                    <div className="absolute left-3 right-3 top-3 flex">
+                      <span className="block max-w-full truncate rounded-md bg-brand/80 px-2 py-1 text-xs font-medium text-white backdrop-blur-sm">
                         {categories.find((c) => c.slug === product.categoryId)
                           ?.name[locale as "ru" | "uz"]}
                       </span>
