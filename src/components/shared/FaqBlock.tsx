@@ -18,8 +18,13 @@ export function FaqBlock({ items, locale, variant = "inline" }: FaqBlockProps) {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading title={title} />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {items.map((item) => (
-              <div key={item.q} className="rounded-xl border border-gray-200 bg-white p-5">
+            {items.map((item, i) => (
+              <div
+                key={item.q}
+                className={`rounded-xl border border-gray-200 bg-white p-5 ${
+                  items.length % 2 === 1 && i === items.length - 1 ? "md:col-span-2" : ""
+                }`}
+              >
                 <h3 className="mb-2 text-base font-semibold text-brand">{item.q}</h3>
                 <p className="text-sm leading-relaxed text-gray-500">{item.a}</p>
               </div>
