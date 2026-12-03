@@ -7,6 +7,8 @@ import { StatsSection } from "@/components/home/StatsSection";
 import { CTASection } from "@/components/home/CTASection";
 import { PartnersCarousel } from "@/components/home/PartnersCarousel";
 import { getActivePartners } from "@/lib/partners";
+import { FaqBlock } from "@/components/shared/FaqBlock";
+import { homeFaq, faqPageJsonLd } from "@/data/faq";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mkm-metal.uz";
 
@@ -92,6 +94,12 @@ export default async function HomePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqPageJsonLd(homeFaq[locale], `${BASE_URL}/${locale}`, locale)),
+        }}
+      />
       <HeroSection locale={locale} dict={dict} />
       <CategoryGrid locale={locale} dict={dict} />
       <StatsSection dict={dict} />
@@ -99,6 +107,7 @@ export default async function HomePage({
         dict={dict}
         partners={partners.map((p) => ({ id: p.id, logo: p.logo, name: p.name }))}
       />
+      <FaqBlock items={homeFaq[locale]} locale={locale} variant="section" />
       <CTASection dict={dict} locale={locale} />
     </>
   );

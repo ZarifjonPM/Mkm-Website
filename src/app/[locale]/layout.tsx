@@ -4,6 +4,7 @@ import "../globals.css";
 import { locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getSiteSettings, getPhonesArray } from "@/lib/settings";
+import { getAllCategories } from "@/lib/catalog";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { QuoteModalProvider } from "@/components/shared/QuoteModalProvider";
@@ -128,7 +129,11 @@ export async function generateMetadata({
 
 type SettingsShape = Awaited<ReturnType<typeof getSiteSettings>>;
 
-function buildJsonLd(settings: SettingsShape, locale: Locale) {
+function buildJsonLd(
+  settings: SettingsShape,
+  locale: Locale,
+  categories: Awaited<ReturnType<typeof getAllCategories>>
+) {
   const phones = getPhonesArray(settings);
   const telHref = (p: string) => p.replace(/[^\d+]/g, "");
   const address = {
@@ -152,6 +157,13 @@ function buildJsonLd(settings: SettingsShape, locale: Locale) {
     logo: `${BASE_URL}/images/logo.png`,
     email: settings.email || undefined,
     address,
+    description:
+      locale === "uz"
+        ? "Toshkentdagi metall prokat, quvur mahsulotlari va sanoat materiallari yetkazib beruvchisi: GOST, ASTM, DIN bo'yicha 100 dan ortiq nom, O'zbekiston bo'ylab yetkazib berish, metallga ishlov berish xizmatlari."
+        : "Поставщик металлопроката, трубной продукции и промышленных материалов в Ташкенте: более 100 наименований по ГОСТ, ASTM, DIN, доставка по Узбекистану, услуги металлообработки.",
+    knowsAbout: locale === "uz"
+      ? ["metall prokat", "quvur mahsulotlari", "zaporli armatura", "kabel mahsulotlari", "maxsus po'latlar", "ferroqotishmalar", "payvandlash materiallari", "metallga ishlov berish"]
+      : ["металлопрокат", "трубная продукция", "запорная арматура", "кабельная продукция", "специальные стали и сплавы", "ферросплавы", "сварочные материалы и метизы", "металлообработка"],
     contactPoint: phones.map((p) => ({
       "@type": "ContactPoint",
       telephone: telHref(p),
@@ -179,6 +191,18 @@ function buildJsonLd(settings: SettingsShape, locale: Locale) {
     currenciesAccepted: "UZS",
     areaServed: { "@type": "Country", name: "Uzbekistan" },
     address,
+    geo: { "@type": "GeoCoordinates", latitude: 41.30481, longitude: 69.35641 },
+    hasMap: "https://www.google.com/maps?q=41.30481,69.35641",
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: locale === "uz" ? "Mahsulotlar katalogi" : "Каталог продукции",
+      url: `${BASE_URL}/${locale}/catalog`,
+      itemListElement: categories.map((c) => ({
+        "@type": "OfferCatalog",
+        name: c.name[locale],
+        url: `${BASE_URL}/${locale}/catalog/${c.slug}`,
+      })),
+    },
     ...(sameAs.length ? { sameAs } : {}),
     parentOrganization: { "@id": `${BASE_URL}/#organization` },
   };
@@ -199,7 +223,8 @@ export default async function LocaleLayout({
   const locale = (params.locale as Locale) || "ru";
   const dict = await getDictionary(locale);
   const settings = await getSiteSettings();
-  const jsonLd = buildJsonLd(settings, locale);
+  const categories = await getAllCategories().catch(() => []);
+  const jsonLd = buildJsonLd(settings, locale, categories);
 
   return (
     <html lang={locale}>

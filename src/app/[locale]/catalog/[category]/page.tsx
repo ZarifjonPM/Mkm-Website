@@ -9,6 +9,8 @@ import { getCategorySeo } from "@/data/category-seo";
 import { getCategoryMeta } from "@/data/category-meta";
 import { CatalogClient } from "@/components/catalog/CatalogClient";
 import { JsonLd } from "@/components/shared/JsonLd";
+import { FaqBlock } from "@/components/shared/FaqBlock";
+import { categoryFaq, faqPageJsonLd } from "@/data/faq";
 import { pageNode, breadcrumbList } from "@/lib/schema";
 
 export const dynamic = "force-dynamic";
@@ -88,6 +90,7 @@ export default async function CatalogCategoryPage({
   const dict = await getDictionary(locale);
   const products = await getProductsByCategory(category.slug);
   const seoHtml = getCategorySeo(category.slug, locale);
+  const faqItems = categoryFaq[category.slug]?.[locale] ?? [];
 
   const collectionJsonLd = pageNode("CollectionPage", {
     locale,
@@ -103,7 +106,15 @@ export default async function CatalogCategoryPage({
   return (
     <section className="bg-surface py-12 lg:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <JsonLd data={[collectionJsonLd, breadcrumbJsonLd]} />
+        <JsonLd
+          data={[
+            collectionJsonLd,
+            breadcrumbJsonLd,
+            ...(faqItems.length
+              ? [faqPageJsonLd(faqItems, `${BASE_URL}/${locale}/catalog/${category.slug}`, locale)]
+              : []),
+          ]}
+        />
         {/* Breadcrumb */}
         <nav className="mb-4 text-sm text-gray-500">
           <Link href={`/${locale}/catalog`} className="hover:text-accent">
@@ -140,6 +151,8 @@ export default async function CatalogCategoryPage({
             />
           </section>
         )}
+
+        <FaqBlock items={faqItems} locale={locale} />
       </div>
     </section>
   );
