@@ -10,6 +10,8 @@ import { getCategoryMeta } from "@/data/category-meta";
 import { CatalogClient } from "@/components/catalog/CatalogClient";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { FaqBlock } from "@/components/shared/FaqBlock";
+import { ArticleCard } from "@/components/articles/ArticleCard";
+import { getArticlesByCategory } from "@/lib/articles";
 import { categoryFaq, faqPageJsonLd } from "@/data/faq";
 import { pageNode, breadcrumbList } from "@/lib/schema";
 
@@ -91,6 +93,7 @@ export default async function CatalogCategoryPage({
   const products = await getProductsByCategory(category.slug);
   const seoHtml = getCategorySeo(category.slug, locale);
   const faqItems = categoryFaq[category.slug]?.[locale] ?? [];
+  const relatedArticles = getArticlesByCategory(category.slug);
 
   const collectionJsonLd = pageNode("CollectionPage", {
     locale,
@@ -153,6 +156,19 @@ export default async function CatalogCategoryPage({
         )}
 
         <FaqBlock items={faqItems} locale={locale} />
+
+        {relatedArticles.length > 0 && (
+          <section className="mt-16 border-t border-gray-200 pt-10">
+            <h2 className="text-2xl font-bold text-brand sm:text-3xl">
+              {locale === "uz" ? "Mavzu bo'yicha maqolalar" : "Статьи по теме"}
+            </h2>
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedArticles.map((a) => (
+                <ArticleCard key={a.slug} article={a} locale={locale} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </section>
   );

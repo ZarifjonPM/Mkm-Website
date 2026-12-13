@@ -11,6 +11,9 @@ import {
   serviceGallery,
 } from "@/data/services-content";
 import { JsonLd } from "@/components/shared/JsonLd";
+import { FaqBlock } from "@/components/shared/FaqBlock";
+import { faqPageJsonLd } from "@/data/faq";
+import { serviceFaq } from "@/data/faq-extra";
 import { serviceNode, breadcrumbList } from "@/lib/schema";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mkm-metal.uz";
@@ -79,6 +82,7 @@ export default function ServiceDetailPage({
   const introImage = gallery[1] || gallery[0];
 
   const relatedSlugs = serviceContentSlugs.filter((s) => s !== params.slug);
+  const faqItems = serviceFaq[params.slug]?.[locale] ?? [];
 
   const t = {
     services: locale === "uz" ? "Xizmatlar" : "Услуги",
@@ -140,7 +144,15 @@ export default function ServiceDetailPage({
 
   return (
     <>
-      <JsonLd data={[serviceJsonLd, serviceBreadcrumbJsonLd]} />
+      <JsonLd
+        data={[
+          serviceJsonLd,
+          serviceBreadcrumbJsonLd,
+          ...(faqItems.length
+            ? [faqPageJsonLd(faqItems, `${BASE_URL}/${locale}/services/${params.slug}`, locale)]
+            : []),
+        ]}
+      />
       {/* Hero */}
       <section className="bg-brand py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -252,6 +264,8 @@ export default function ServiceDetailPage({
               </div>
             ))}
           </div>
+
+          <FaqBlock items={faqItems} locale={locale} />
         </div>
       </section>
 

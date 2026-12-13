@@ -4,6 +4,7 @@ import { getAllCategories, getAllProducts } from "@/lib/catalog";
 import { serviceContentSlugs } from "@/data/services-content";
 import { sectors } from "@/data/sectors";
 import { prisma } from "@/lib/db";
+import { getAllArticles } from "@/lib/articles";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Sector (purpose) landing pages
   for (const sector of sectors) {
     pushForAllLocales(`/otrasli/${sector.slug}`, "monthly", 0.8);
+  }
+
+  // Articles (GEO/SEO content)
+  pushForAllLocales("/articles", "weekly", 0.7);
+  for (const a of getAllArticles()) {
+    pushForAllLocales(`/articles/${a.slug}`, "monthly", 0.7, new Date(a.date));
   }
 
   // Catalog: categories + products (from DB)

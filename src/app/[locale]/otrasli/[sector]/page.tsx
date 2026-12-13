@@ -8,6 +8,9 @@ import { getProductsByPurpose } from "@/lib/catalog";
 import { getSector, sectors } from "@/data/sectors";
 import { CatalogClient } from "@/components/catalog/CatalogClient";
 import { JsonLd } from "@/components/shared/JsonLd";
+import { FaqBlock } from "@/components/shared/FaqBlock";
+import { faqPageJsonLd } from "@/data/faq";
+import { sectorFaq } from "@/data/faq-extra";
 import { pageNode, breadcrumbList } from "@/lib/schema";
 
 export const dynamic = "force-dynamic";
@@ -67,6 +70,7 @@ export default async function SectorPage({
   const dict = await getDictionary(locale);
   const products = await getProductsByPurpose(sector.purpose);
   const seoHtml = sector.seo[locale];
+  const faqItems = sectorFaq[sector.slug]?.[locale] ?? [];
   const name = sector.name[locale];
 
   const collectionJsonLd = pageNode("CollectionPage", {
@@ -83,7 +87,15 @@ export default async function SectorPage({
   return (
     <section className="bg-surface py-12 lg:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <JsonLd data={[collectionJsonLd, breadcrumbJsonLd]} />
+        <JsonLd
+          data={[
+            collectionJsonLd,
+            breadcrumbJsonLd,
+            ...(faqItems.length
+              ? [faqPageJsonLd(faqItems, `${BASE_URL}/${locale}/otrasli/${sector.slug}`, locale)]
+              : []),
+          ]}
+        />
         {/* Breadcrumb */}
         <nav className="mb-4 text-sm text-gray-500">
           <Link href={`/${locale}/catalog`} className="hover:text-accent">
@@ -112,6 +124,8 @@ export default async function SectorPage({
             />
           </section>
         )}
+
+        <FaqBlock items={faqItems} locale={locale} />
       </div>
     </section>
   );

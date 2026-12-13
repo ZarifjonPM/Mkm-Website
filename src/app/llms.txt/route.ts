@@ -3,6 +3,7 @@ import { getSiteSettings, getPhonesArray } from "@/lib/settings";
 import { servicesContent } from "@/data/services-content";
 import { sectors } from "@/data/sectors";
 import { homeFaq } from "@/data/faq";
+import { getAllArticles } from "@/lib/articles";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,8 @@ export async function GET() {
   lines.push(`- [Услуги](${BASE_URL}/ru/services): металлообработка`);
   lines.push(`- [О компании](${BASE_URL}/ru/about)`);
   lines.push(`- [Партнёры](${BASE_URL}/ru/partners)`);
+  lines.push(`- [Статьи](${BASE_URL}/ru/articles): ответы на вопросы о выборе и расчёте металла`);
+  lines.push(`- [Полная версия для ИИ (llms-full.txt)](${BASE_URL}/llms-full.txt): весь текст сайта одним файлом`);
   lines.push("");
   lines.push("## Категории каталога");
   lines.push("");
@@ -62,6 +65,12 @@ export async function GET() {
   lines.push("");
   for (const [slug, svc] of Object.entries(servicesContent)) {
     lines.push(`- [${svc.ru.title}](${BASE_URL}/ru/services/${slug}): ${svc.ru.subtitle}`);
+  }
+  lines.push("");
+  lines.push("## Статьи");
+  lines.push("");
+  for (const a of getAllArticles()) {
+    lines.push(`- [${a.ru.title}](${BASE_URL}/ru/articles/${a.slug}): ${a.ru.excerpt}`);
   }
   lines.push("");
   lines.push("## Отрасли");
