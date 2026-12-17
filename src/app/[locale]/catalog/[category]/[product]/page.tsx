@@ -15,6 +15,8 @@ import { JsonLd } from "@/components/shared/JsonLd";
 import { breadcrumbList } from "@/lib/schema";
 import { getProductMeta } from "@/data/product-meta";
 import { getProductSeo } from "@/data/product-seo";
+import { ArticleCard } from "@/components/articles/ArticleCard";
+import { getArticlesByCategory } from "@/lib/articles";
 import { productNameAccRu } from "@/data/product-names-acc";
 
 export const dynamic = "force-dynamic";
@@ -125,6 +127,7 @@ export default async function ProductDetailPage({
 
   const heroImage = product.image || getProductImage(product.categoryId, 0);
   const productSeoHtml = getProductSeo(product.id, locale);
+  const relatedArticles = getArticlesByCategory(product.categoryId).slice(0, 3);
 
   // Rich descriptions may contain several paragraphs separated by blank lines,
   // optionally ending with a "Характеристики:"/"Xususiyatlari:" specs paragraph.
@@ -396,6 +399,22 @@ export default async function ProductDetailPage({
               className="max-w-none text-base leading-relaxed text-gray-600 [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-brand [&_h2]:sm:text-3xl [&_h2:first-child]:mt-0 [&_h3]:mt-6 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-brand [&_p]:mt-4 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6 [&_strong]:font-semibold [&_strong]:text-brand"
               dangerouslySetInnerHTML={{ __html: productSeoHtml }}
             />
+          </div>
+        </section>
+      )}
+
+      {/* Related articles (internal linking) */}
+      {relatedArticles.length > 0 && (
+        <section className={productSeoHtml ? "bg-white pb-12 lg:pb-16" : "bg-white py-12 lg:py-16"}>
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <h2 className="text-2xl font-bold text-brand sm:text-3xl">
+              {locale === "uz" ? "Foydali maqola" : "Полезно знать"}
+            </h2>
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedArticles.map((a) => (
+                <ArticleCard key={a.slug} article={a} locale={locale} />
+              ))}
+            </div>
           </div>
         </section>
       )}

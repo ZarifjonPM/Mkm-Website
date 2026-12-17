@@ -69,7 +69,7 @@ export async function Footer({ locale, dict }: FooterProps) {
               {categories.slice(0, 6).map((cat) => (
                 <li key={cat.id}>
                   <Link
-                    href={`/${locale}/catalog?category=${cat.slug}`}
+                    href={`/${locale}/catalog/${cat.slug}`}
                     className="text-sm text-white/60 transition-colors hover:text-white"
                   >
                     {cat.name[locale]}

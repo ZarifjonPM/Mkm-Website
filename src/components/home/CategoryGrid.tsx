@@ -43,7 +43,7 @@ export async function CategoryGrid({ locale, dict }: CategoryGridProps) {
           {categories.map((cat) => (
             <Link
               key={cat.id}
-              href={`/${locale}/catalog?category=${cat.slug}`}
+              href={`/${locale}/catalog/${cat.slug}`}
               className="group overflow-hidden rounded-xl border border-gray-200 bg-white transition-all hover:border-accent/30 hover:shadow-lg hover:shadow-accent/5"
             >
               <div className="relative h-40 overflow-hidden bg-gray-100">

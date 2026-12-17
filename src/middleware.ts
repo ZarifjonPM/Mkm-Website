@@ -5,6 +5,15 @@ import { verifyAdminToken, COOKIE_NAME } from "./lib/auth";
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // SEO: single host — www.mkm-metal.uz → mkm-metal.uz (permanent)
+  const host = request.headers.get("host") || "";
+  if (host.startsWith("www.")) {
+    const url = request.nextUrl.clone();
+    url.host = host.slice(4);
+    url.port = "";
+    return NextResponse.redirect(url, 308);
+  }
+
   // Admin routes: auth guard
   if (pathname.startsWith("/admin")) {
     if (pathname === "/admin/login") return NextResponse.next();
@@ -38,7 +47,8 @@ export async function middleware(request: NextRequest) {
   // Redirect to default locale
   const url = request.nextUrl.clone();
   url.pathname = `/${defaultLocale}${pathname}`;
-  return NextResponse.redirect(url);
+  // Permanent: the default-locale address is stable, so search engines can transfer signals.
+  return NextResponse.redirect(url, 308);
 }
 
 export const config = {
