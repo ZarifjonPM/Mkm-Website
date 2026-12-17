@@ -1,3 +1,4 @@
+import { productSeoExtra } from "@/data/product-seo-extra";
 // Long SEO text (HTML, RU/UZ) for selected product pages.
 // Rendered below the product details, same as category SEO blocks.
 
@@ -33,5 +34,5 @@ export const productSeo: Record<string, { ru: string; uz: string }> = {
 };
 
 export function getProductSeo(id: string, locale: "ru" | "uz"): string | null {
-  return productSeo[id]?.[locale] ?? null;
+  return productSeo[id]?.[locale] ?? productSeoExtra[id]?.[locale] ?? null;
 }
